@@ -1,0 +1,22 @@
+name: plant-diagnosis
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pytorch=2.1.0
+  - torchvision=0.16.0
+  - nvidia::cuda-toolkit=12.1
+  - pip
+  - pip:
+    - fastapi==0.109.0
+    - uvicorn[standard]==0.27.0
+    - sqlalchemy==2.0.25
+    - aiomysql==0.2.0
+    - pydantic==2.5.0
+    - python-multipart==0.0.6
+    - ultralytics==8.1.0
+    - timm==0.9.12
+    - pillow==10.2.0
+    - numpy==1.26.3

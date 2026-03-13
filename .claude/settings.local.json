@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(where textutil:*)",
+      "Bash(where catdoc:*)",
+      "Bash(where unrtf:*)",
+      "Bash(powershell -Command \"Add-Type -AssemblyName System.Windows.Forms; $rtf = New-Object System.Windows.Forms.RichTextBox; $rtf.Rtf = [System.IO.File]::ReadAllText\\(''''c:\\\\Users\\\\赵聪遇\\\\Desktop\\\\功能需求说明书.rtf''''\\); $rtf.Text\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"d:\\\\Graduated_student\\\\Research on real-time diagnosis and quantitative assessment of multi-source\\\\Research on real-time diagnosis and quantitative assessment of multi-source\\\\extract_rtf.ps1\")",
+      "Bash(\"d:\\\\Graduated_student\\\\Research on:*)",
+      "Bash(powershell -Command \"Get-ChildItem ''C:\\\\Users\\\\赵聪遇\\\\Desktop'' | Where-Object {$_Name -like ''*功能*''} | Select-Object Name, FullName\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"extract.ps1\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File \"convert_rtf.ps1\")",
+      "Bash(powershell -Command \"Add-Type -AssemblyName System.Windows.Forms; $rtb = New-Object System.Windows.Forms.RichTextBox; $rtb.Rtf = [System.IO.File]::ReadAllText\\(\\(Get-Location\\).Path + ''\\\\功能需求说明书.rtf'', [System.Text.Encoding]::Default\\); $rtb.Text\")",
+      "Bash(python extract_rtf.py)",
+      "Bash(frontend/.env:*)",
+      "Bash(域名配置说明.md:*)",
+      "Bash(backend/.env:*)",
+      "Bash(python -c \":*)",
+      "Bash(backend/create_db.sql:*)",
+      "Bash(启动指南.md:*)",
+      "Bash(.gitignore:*)",
+      "Bash(git init:*)",
+      "Bash(git remote:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}

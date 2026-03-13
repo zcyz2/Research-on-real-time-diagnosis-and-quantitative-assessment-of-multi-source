@@ -1,0 +1,53 @@
+# 模型文件（太大）
+backend/yolov11n.pt
+*.pt
+*.pth
+*.onnx
+
+# 敏感信息
+backend/.env
+frontend/.env
+.env
+*.env.local
+
+# Python
+backend/__pycache__/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/venv/
+backend/env/
+venv/
+env/
+
+# Node.js
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# 数据库
+*.db
+*.sqlite
+*.sqlite3
+
+# 日志
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.bak
