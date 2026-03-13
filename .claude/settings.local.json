@@ -21,7 +21,18 @@
       "Bash(.gitignore:*)",
       "Bash(git init:*)",
       "Bash(git remote:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git config:*)",
+      "Bash(git branch:*)",
+      "Bash(git push:*)",
+      "Bash(training/scripts/train_yolo.py:*)",
+      "Bash(training/scripts/train_classifier.py:*)",
+      "Bash(training/README.md:*)",
+      "Bash(training/scripts/quick_start.sh:*)",
+      "Bash(chmod +x training/scripts/quick_start.sh)",
+      "Bash(ipconfig)",
+      "Bash(findstr \"IPv4\")"
     ]
   }
 }

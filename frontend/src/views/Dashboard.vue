@@ -21,7 +21,8 @@
         </div>
 
         <div v-if="previewImage" class="preview-container">
-          <img :src="previewImage" alt="预览图片">
+          <img v-if="!annotatedImage" :src="previewImage" alt="预览图片">
+          <canvas v-else ref="canvasRef" class="annotated-image"></canvas>
         </div>
       </div>
 
@@ -62,19 +63,24 @@
         <h3>📊 诊断结果</h3>
         <div class="result-card">
           <div class="result-item">
-            <label>胁迫类型 (Stress Type)</label>
-            <div class="stress-type">{{ getStressTypeLabel(result.stress_type) }}</div>
-          </div>
-          <div class="result-item">
-            <label>严重程度 (Severity)</label>
-            <div class="progress-bar">
-              <div class="progress-fill" :style="{ width: result.severity_percentage + '%' }"></div>
+            <label>胁迫类型概率分布</label>
+            <div class="predictions-list">
+              <div v-for="pred in result.stress_predictions" :key="pred.type" class="prediction-item">
+                <div class="prediction-header">
+                  <span class="stress-name">{{ getStressTypeLabel(pred.type) }}</span>
+                  <span class="probability">{{ pred.probability }}%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" :style="{ width: pred.probability + '%' }"></div>
+                </div>
+              </div>
             </div>
-            <span class="percentage">{{ result.severity_percentage }}%</span>
           </div>
           <div class="result-item">
-            <label>置信度 (Confidence)</label>
-            <span class="confidence">{{ (result.confidence * 100).toFixed(1) }}%</span>
+            <label>💡 诊断建议</label>
+            <div class="suggestions">
+              {{ getSuggestions(result.stress_predictions) }}
+            </div>
           </div>
         </div>
       </div>
@@ -83,36 +89,84 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, nextTick } from 'vue'
 import { diagnoseImage } from '../api/diagnosis'
 
 const envData = ref({ temperature: 25, humidity: 60, condition: 'sunny' })
 const result = ref(null)
 const imageBase64 = ref('')
 const previewImage = ref('')
+const annotatedImage = ref(false)
+const canvasRef = ref(null)
 
-// 胁迫类型双语映射
+// 胁迫类型双语映射（中文在前）
 const stressTypeMap = {
-  'drought': '干旱胁迫 (Drought Stress)',
-  'nutrient': '营养缺乏 (Nutrient Deficiency)',
-  'disease': '病害 (Disease)',
-  'pest': '虫害 (Pest)',
-  'heat': '高温胁迫 (Heat Stress)',
-  'cold': '低温胁迫 (Cold Stress)',
-  'healthy': '健康 (Healthy)'
+  'drought': '干旱胁迫（Drought Stress）',
+  'nutrient': '营养缺乏（Nutrient Deficiency）',
+  'disease': '病害（Disease）',
+  'pest': '虫害（Pest）',
+  'heat': '高温胁迫（Heat Stress）',
+  'cold': '低温胁迫（Cold Stress）',
+  'healthy': '健康（Healthy）'
+}
+
+// 建议映射
+const suggestionMap = {
+  'drought': '建议增加灌溉频率，保持土壤湿润。可以使用滴灌系统提高水分利用效率，并在土壤表面覆盖有机物以减少水分蒸发。',
+  'nutrient': '建议施加平衡肥料，补充氮、磷、钾等营养元素。可进行土壤测试以确定具体缺乏的营养成分，并针对性施肥。',
+  'disease': '建议及时清除病叶，使用适当的杀菌剂。保持良好的通风环境，避免过度密植。定期检查植株健康状况。',
+  'pest': '建议使用生物防治或化学农药控制虫害。可以引入天敌昆虫，或使用环保型杀虫剂。定期检查叶片背面和茎部。',
+  'heat': '建议增加遮阴措施，提高灌溉频率。可以使用遮阳网降低温度，在高温时段增加喷雾降温。',
+  'cold': '建议采取保温措施，如覆盖保温材料或移至温暖环境。可以使用温室或塑料薄膜保护植株，避免霜冻伤害。',
+  'healthy': '植株状态良好！建议继续保持当前的养护方式，定期检查植株健康状况，预防性地进行病虫害防治。'
 }
 
 const getStressTypeLabel = (type) => {
   return stressTypeMap[type] || type
 }
 
+const getSuggestions = (predictions) => {
+  if (!predictions || predictions.length === 0) return ''
+  const topPrediction = predictions[0]
+  return suggestionMap[topPrediction.type] || '请咨询专业人员获取更详细的建议。'
+}
+
 const handleImageUpload = (e) => {
   const file = e.target.files[0]
   if (!file) return
+
+  // 重置状态
+  annotatedImage.value = false
+  result.value = null
+
+  // 压缩图片
   const reader = new FileReader()
-  reader.onload = () => {
-    imageBase64.value = reader.result
-    previewImage.value = reader.result
+  reader.onload = (event) => {
+    const img = new Image()
+    img.onload = () => {
+      const canvas = document.createElement('canvas')
+      const maxSize = 1024
+      let width = img.width
+      let height = img.height
+
+      if (width > height && width > maxSize) {
+        height = (height * maxSize) / width
+        width = maxSize
+      } else if (height > maxSize) {
+        width = (width * maxSize) / height
+        height = maxSize
+      }
+
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(img, 0, 0, width, height)
+
+      const compressedBase64 = canvas.toDataURL('image/jpeg', 0.8)
+      imageBase64.value = compressedBase64
+      previewImage.value = compressedBase64
+    }
+    img.src = event.target.result
   }
   reader.readAsDataURL(file)
 }
@@ -148,11 +202,78 @@ const diagnose = async () => {
     return
   }
   try {
+    console.log('开始诊断，图片大小:', imageBase64.value.length, '字节')
     result.value = await diagnoseImage(imageBase64.value, envData.value)
+    console.log('诊断结果:', result.value)
+    drawBoundingBoxes(result.value.bounding_boxes || [])
   } catch (err) {
-    alert('诊断失败: ' + err.message)
-    console.error('诊断错误:', err)
+    const errorMsg = err.response?.data?.detail || err.message || '未知错误'
+    alert('诊断失败: ' + errorMsg)
+    console.error('诊断错误详情:', err)
   }
+}
+
+const drawBoundingBoxes = async (boxes) => {
+  console.log('边界框数据:', boxes)
+
+  // 先设置为 true，让 canvas 元素渲染
+  annotatedImage.value = true
+
+  // 等待 DOM 更新
+  await nextTick()
+
+  const img = new Image()
+  img.onload = () => {
+    const canvas = canvasRef.value
+    if (!canvas) {
+      console.error('Canvas 元素未找到')
+      return
+    }
+
+    // 计算缩放比例，保持显示尺寸
+    const maxWidth = 800
+    const maxHeight = 400
+    let width = img.width
+    let height = img.height
+
+    if (width > maxWidth || height > maxHeight) {
+      const ratio = Math.min(maxWidth / width, maxHeight / height)
+      width = width * ratio
+      height = height * ratio
+    }
+
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')
+
+    // 绘制原图（缩放）
+    ctx.drawImage(img, 0, 0, width, height)
+
+    // 绘制边界框（按比例缩放）
+    if (boxes && boxes.length > 0) {
+      const scaleX = width / img.width
+      const scaleY = height / img.height
+
+      ctx.strokeStyle = '#ff0000'
+      ctx.lineWidth = 3
+      boxes.forEach(box => {
+        const [x1, y1, x2, y2] = box
+        const scaledX1 = x1 * scaleX
+        const scaledY1 = y1 * scaleY
+        const scaledWidth = (x2 - x1) * scaleX
+        const scaledHeight = (y2 - y1) * scaleY
+        console.log('绘制边界框:', { x1: scaledX1, y1: scaledY1, width: scaledWidth, height: scaledHeight })
+        ctx.strokeRect(scaledX1, scaledY1, scaledWidth, scaledHeight)
+      })
+      console.log(`已绘制 ${boxes.length} 个边界框`)
+    } else {
+      console.log('没有检测到边界框')
+    }
+  }
+  img.onerror = () => {
+    console.error('图片加载失败')
+  }
+  img.src = previewImage.value
 }
 </script>
 
@@ -340,16 +461,55 @@ h3 {
   display: block;
   font-weight: 600;
   color: #4a5568;
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+}
+
+.predictions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.prediction-item {
+  background: white;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.prediction-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 8px;
 }
 
-.stress-type {
-  font-size: 1.2rem;
+.stress-name {
+  font-weight: 600;
   color: #2d3748;
+  font-size: 0.95rem;
+}
+
+.probability {
   font-weight: bold;
-  padding: 10px;
-  background: #e6fffa;
+  color: #48bb78;
+  font-size: 1rem;
+}
+
+.suggestions {
+  background: #fffbeb;
+  border-left: 4px solid #f59e0b;
+  padding: 15px;
   border-radius: 8px;
+  color: #78350f;
+  line-height: 1.6;
+}
+
+.annotated-image {
+  max-width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
 .progress-bar {

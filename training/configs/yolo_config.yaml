@@ -1,0 +1,22 @@
+# YOLO 训练配置
+path: ../datasets/plant_stress  # 数据集根目录
+train: images/train  # 训练集路径
+val: images/val      # 验证集路径
+test: images/test    # 测试集路径
+
+# 类别
+names:
+  0: drought
+  1: nutrient
+  2: disease
+  3: pest
+  4: heat
+  5: cold
+  6: healthy
+
+# 训练参数
+epochs: 100
+batch: 16
+imgsz: 640
+device: 0  # GPU ID，使用 CPU 则设为 'cpu'
+workers: 8

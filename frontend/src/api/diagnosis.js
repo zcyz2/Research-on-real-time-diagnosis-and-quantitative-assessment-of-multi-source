@@ -1,7 +1,18 @@
 import axios from 'axios'
 
+// 自动根据当前访问的域名构建 API 地址
+const getApiBaseUrl = () => {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL
+  }
+  const hostname = window.location.hostname
+  const port = 3000
+  return `http://${hostname}:${port}/api/v1`
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1'
+  baseURL: getApiBaseUrl(),
+  timeout: 60000
 })
 
 export const diagnoseImage = async (imageBase64, environment) => {

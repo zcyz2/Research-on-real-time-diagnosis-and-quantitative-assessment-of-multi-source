@@ -12,3 +12,7 @@ app.add_middleware(
 )
 
 app.include_router(diagnosis.router, prefix="/api/v1")
+
+# 增加请求体大小限制到 50MB
+import uvicorn
+uvicorn.Config.max_body_size = 50 * 1024 * 1024
