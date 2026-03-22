@@ -203,9 +203,19 @@ const diagnose = async () => {
   }
   try {
     console.log('开始诊断，图片大小:', imageBase64.value.length, '字节')
-    result.value = await diagnoseImage(imageBase64.value, envData.value)
-    console.log('诊断结果:', result.value)
-    drawBoundingBoxes(result.value.bounding_boxes || [])
+    const response = await diagnoseImage(imageBase64.value, envData.value)
+    console.log('诊断结果:', response)
+
+    // 转换后端数据格式为前端期望的格式
+    result.value = {
+      ...response,
+      stress_predictions: [{
+        type: response.stress_type,
+        probability: (response.confidence * 100).toFixed(1)
+      }]
+    }
+
+    drawBoundingBoxes(response.bounding_boxes || [])
   } catch (err) {
     const errorMsg = err.response?.data?.detail || err.message || '未知错误'
     alert('诊断失败: ' + errorMsg)
